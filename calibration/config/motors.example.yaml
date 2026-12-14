@@ -1,0 +1,119 @@
+# Robot-side motor configuration: 3x HLS3930M + 2x HLS3915M.
+#
+# Copy to `motors.yaml` and edit for your build:
+#   cp config/motors.example.yaml config/motors.yaml
+#
+# `motors.yaml` is gitignored -- servo IDs and endpoints describe one physical
+# hand. Endpoint fields are rewritten in place by `calibrate_motors.py`.
+
+serial:
+  # Use a by-id path, not /dev/ttyACM0: ACM numbering swaps between the motor
+  # adapter and the sensor board when either is re-plugged, and commanding the
+  # wrong device is how you drive a joint into a hard stop.
+  #
+  # Find yours with:
+  #   ls -l /dev/serial/by-id/          (Linux)
+  #   ls /dev/cu.usb*                   (macOS)
+  port: /dev/serial/by-id/usb-1a86_USB_Single_Serial_XXXXXXXXXX-if00
+  baud: 1000000
+
+# Applied to every motor unless overridden per-motor below.
+defaults:
+  speed: 240             # servo speed units
+  acc: 180               # acceleration, 0-255
+  current_limit: 350     # GOAL_TORQUE -- per-move current cap
+  max_step_counts: 220   # largest jump a controller may command in one tick
+  deadband_counts: 3
+  torque_limit: 980      # TORQUE_LIMIT register
+  pid:
+    kp: 32
+    kd: 32
+    ki: 0
+
+# One entry per joint.
+#
+#   servo_id               ID on the shared serial bus; must be unique
+#   model                  HLS3930M / HLS3915M
+#   motor_open_position    servo counts at the joint's OPEN limit   (0-4095)
+#   motor_closed_position  servo counts at the joint's CLOSED limit (0-4095)
+#
+# open > closed is normal for joints whose servo counts down as they close.
+# Leave 20-30 counts of margin inside the mechanical hard stops: a joint
+# resting even slightly outside its range blocks the controller from starting.
+#
+# Model assignments reflect the current build. Endpoints and tuning below are
+# historical examples, NOT validated settings for the replacement HLS3915M.
+# Run calibrate_motors.py and regenerate lookup tables for the installed motors.
+motors:
+  - name: ring_main
+    finger_id: 1
+    servo_id: 2
+    model: HLS3930M
+    enabled: true
+    current_limit: 500
+    joint_open_rad: 0.0
+    joint_closed_rad: 1.0
+    motor_open_position: 2825
+    motor_closed_position: 1537
+
+  - name: index_main
+    finger_id: 2
+    servo_id: 1
+    model: HLS3930M
+    enabled: true
+    current_limit: 500
+    speed: 240
+    acc: 180
+    max_step_counts: 220
+    joint_open_rad: 0.0
+    joint_closed_rad: 1.0
+    motor_open_position: 673
+    motor_closed_position: 1931
+
+  - name: thumb
+    finger_id: 3
+    servo_id: 3
+    model: HLS3930M
+    enabled: true
+    current_limit: 500
+    speed: 240
+    acc: 180
+    max_step_counts: 180
+    joint_open_rad: 0.0
+    joint_closed_rad: 1.0
+    motor_open_position: 1779
+    motor_closed_position: 2274
+
+  - name: index_tip
+    finger_id: 4
+    servo_id: 4
+    model: HLS3915M
+    enabled: true
+    # acc drives the current inrush that corrupts the servo's serial reply and
+    # produces "no status packet". If those errors appear, walk acc back down
+    # (200 -> 150 -> 100) before touching speed.
+    speed: 3000
+    acc: 200
+    current_limit: 300
+    max_step_counts: 220
+    torque_limit: 200
+    joint_open_rad: 0.0
+    joint_closed_rad: 1.0
+    motor_open_position: 3896
+    motor_closed_position: 1411
+
+  - name: ring_tip
+    finger_id: 5
+    servo_id: 5
+    model: HLS3915M
+    enabled: true
+    # Same tuning as index_tip.
+    speed: 3000
+    acc: 200
+    current_limit: 400
+    max_step_counts: 220
+    torque_limit: 300
+    joint_open_rad: 0.0
+    joint_closed_rad: 1.0
+    motor_open_position: 1291
+    motor_closed_position: 3687

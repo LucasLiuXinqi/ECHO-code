@@ -1,0 +1,97 @@
+#!/bin/sh
+#
+# ECHO's board daemons (imu_daemon, enc_daemon): one lifecycle for both.
+#
+# Installed as /etc/init.d/S99z_echo_daemons by firmware/board_daemons.sh install.
+# The root filesystem is an overlay persisted on the data partition, so it survives
+# reboots. The name sorts after S99umi_embedded, so the vendor app (cameras) comes up
+# first. Each daemon is a static binary /data/<name>, logs stderr to /data/<name>.log
+# (truncated at every start), and is described by one line of /data/echo_daemons.conf:
+#
+#     <name> <on|off> <tcp-port> [daemon arguments...]
+#
+# At boot (`start` with no name) only "on" daemons start. `start NAME` starts NAME
+# even when it is "off" (a manual launch), without changing the config.
+#
+#   S99z_echo_daemons {start|stop|restart|status} [NAME]
+
+CONF=/data/echo_daemons.conf
+VENDOR_CONF=/root/umi_embedded.conf
+
+pids_of() {
+    # This busybox lacks pidof and `ps -A`; match comm via /proc (never self-matches).
+    for p in /proc/[0-9]*; do
+        [ "$(cat "$p/comm" 2>/dev/null)" = "$1" ] && echo "${p#/proc/}"
+    done
+}
+
+# Print "name state port args" for every config line, or only for NAME.
+entries() {
+    [ -f "$CONF" ] || return 0
+    grep -E '^[[:space:]]*[a-z_]+[[:space:]]+(on|off)[[:space:]]+[0-9]+' "$CONF" | \
+        while read -r name state port args; do
+            [ -z "$1" ] || [ "$1" = "$name" ] && echo "$name $state $port $args"
+        done
+}
+
+# Per-daemon safety checks before taking a device.
+guard() {
+    case "$1" in
+        imu_daemon)
+            # The vendor app must not also drain the LSM6DSV FIFO.
+            if grep -E '^[[:space:]]*[0-9]+[[:space:]]*,.*lsm6dsv' "$VENDOR_CONF" >/dev/null 2>&1; then
+                echo "imu_daemon: refused, $VENDOR_CONF assigns the LSM6DSV to the vendor app"; return 1
+            fi ;;
+    esac
+    return 0
+}
+
+start_one() {
+    name=$1; port=$2; shift 2
+    bin=/data/$name
+    if [ ! -x "$bin" ]; then echo "$name: $bin missing"; return 1; fi
+    if [ -n "$(pids_of "$name")" ]; then echo "$name: already running"; return 0; fi
+    guard "$name" || return 1
+    # start-stop-daemon -b detaches into its own session, so this also survives an adb
+    # shell that launched it. exec keeps comm = name for pids_of.
+    start-stop-daemon -S -b -n "$name" -x /bin/sh -- \
+        -c "exec $bin --tcp-port $port $* > /dev/null 2> /data/$name.log"
+    sleep 1
+    if [ -n "$(pids_of "$name")" ]; then echo "$name: started on port $port"; else
+        echo "$name: failed to start; log:"; tail -5 "/data/$name.log" 2>/dev/null; return 1; fi
+}
+
+stop_one() {
+    pids=$(pids_of "$1"); [ -z "$pids" ] && { echo "$1: not running"; return 0; }
+    kill $pids 2>/dev/null; sleep 1
+    pids=$(pids_of "$1"); [ -n "$pids" ] && { kill -9 $pids 2>/dev/null; sleep 1; }
+    echo "$1: stopped"
+}
+
+status_one() {
+    pids=$(pids_of "$1")
+    if [ -n "$pids" ]; then echo "$1: running (pid $pids, config $2) $(tail -1 /data/$1.log 2>/dev/null)"
+    else echo "$1: not running (config $2)"; fi
+}
+
+action=$1; only=$2
+case "$action" in
+    start)
+        [ -z "$only" ] && sleep 2   # boot: let the i2c mux and the vendor app settle
+        found=0
+        entries "$only" | while read -r name state port args; do
+            if [ -n "$only" ] || [ "$state" = on ]; then start_one "$name" "$port" $args; fi
+        done
+        [ -n "$only" ] && [ -z "$(entries "$only")" ] && { echo "$only: not in $CONF"; exit 1; }
+        ;;
+    stop)
+        entries "$only" | while read -r name state port args; do stop_one "$name"; done ;;
+    restart)
+        "$0" stop "$only"; sleep 1; "$0" start "$only" ;;
+    status)
+        [ -f "$CONF" ] || echo "no $CONF"
+        entries "$only" | while read -r name state port args; do status_one "$name" "$state"; done ;;
+    *)
+        echo "Usage: $0 {start|stop|restart|status} [NAME]"; exit 1 ;;
+esac
+exit 0

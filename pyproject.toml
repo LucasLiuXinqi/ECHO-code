@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "echo-hand"
+version = "0.1.0"
+description = "ECHO: a three-finger robot hand and its matching glove (drivers, calibration, teleoperation, recording)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Xinqi Liu" }, { name = "Shenji Wan" }]
+dependencies = ["PyYAML>=5.1", "pyserial>=3.5", "numpy>=1.26"]
+
+[project.optional-dependencies]
+processing = ["opencv-python-headless>=4.9,<5", "pyarrow>=15", "rosbags>=0.10", "mcap>=1.2", "protobuf>=5"]
+arm = ["xarm-python-sdk"]
+test = ["pytest>=7", "opencv-python-headless>=4.9,<5", "pyarrow>=15", "mcap>=1.2", "protobuf>=5", "cobs>=1.2", "rosbags>=0.10", "scipy>=1.10"]
+
+[project.urls]
+Source = "https://github.com/LucasLiuXinqi/ECHO-code"
+Homepage = "https://lucasliuxinqi.github.io/ECHO-website/"
+
+[tool.setuptools]
+packages = ["echo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,7 @@
+# Confirmed physical layout: 12 x 9 squares, 30 mm; 11 x 8 internal corners.
+# Plain checkerboard mode ignores the embedded ChArUco markers.
+target_type: checkerboard
+targetCols: 11
+targetRows: 8
+rowSpacingMeters: 0.030
+colSpacingMeters: 0.030

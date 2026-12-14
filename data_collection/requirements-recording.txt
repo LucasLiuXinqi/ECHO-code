@@ -1,0 +1,7 @@
+# Install the vendor-supplied visio-schema 0.6.5 package separately with --no-deps.
+# Its viewer extras are not needed by the recorder. Embedded generated protobuf
+# bindings require this runtime, despite the SDK's weaker declared minimum.
+mcap==1.5.0
+protobuf==7.36.2
+cobs==1.2.2
+pyserial==3.5

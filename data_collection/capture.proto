@@ -1,0 +1,17 @@
+syntax = "proto2";
+package echo.capture;
+
+// Source timing and host receipt timing remain distinct. Native board payloads
+// are stored unchanged; a receipt message links their recorder identity.
+message CapturedSample {
+  optional string episode_id = 1;
+  optional string stream_id = 2;
+  optional uint64 recorder_sequence = 3;
+  optional uint64 source_sequence = 4;
+  optional int64 source_timestamp_ns = 5;
+  optional string source_clock = 6;
+  optional int64 host_receive_ns = 7;
+  optional string clock_segment_id = 8;
+  optional bytes payload = 9;
+  optional string metadata_json = 10;
+}

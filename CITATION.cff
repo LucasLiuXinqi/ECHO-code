@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use ECHO, please cite it as below."
+title: "ECHO: Embodiment-Aligned Hardware for Accessible Dexterous Skill Acquisition"
+type: software
+authors:
+  - given-names: Xinqi
+    family-names: Liu
+    affiliation: New York University
+  - given-names: Shenji
+    family-names: Wan
+    affiliation: New York University
+repository-code: "https://github.com/LucasLiuXinqi/ECHO-code"
+url: "https://lucasliuxinqi.github.io/ECHO-website/"
+license: MIT
+date-released: 2026-12-12

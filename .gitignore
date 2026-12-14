@@ -1,0 +1,12 @@
+__pycache__/
+*.egg-info/
+.venv/
+build/
+.pytest_cache/
+scripts/site.sh
+calibration/config/motors.yaml
+calibration/config/encoders.yaml
+calibration/output/
+data_collection/recordings/
+teleop_logs/
+policy_logs/

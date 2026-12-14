@@ -1,0 +1,94 @@
+# Where the view0 fisheye sits on the glove and on the robot, and how each camera's views are cropped. Read by learning/frames.py: the glove episode builder (learning/build_episode.py)
+# and the policy runner (teleoperation/policy_runner.py).
+#
+# SHARED FRAME SINCE 2026-11-20: the xArm flange frame at the adapter plate's centre (x down, y left, z forward on the
+# level hand), not the view0 fisheye. The user measured the glove's board camera and the robot's adapter plate from
+# one connector of the hand part (cad_points below), which gives that frame on both sides with no fisheye
+# measurement. The entries keep their "fisheye" names (the code's); read "fisheye" below as "the shared frame".
+#
+# The policy's arm actions are poses of the shared frame, so the same frame must be found on both sides:
+#   glove: T_map_fisheye = T_map_camleft (SLAM, scale-corrected) @ glove.camleft_to_fisheye
+#          camleft = the sensor board's left camera, optical frame (SLAM's pose child frame camera_left_raw_optical)
+#   robot: T_base_fisheye = T_base_tcp (the xArm's reported TCP) @ robot.mounts[MOUNT].tcp_to_fisheye
+#          the xArm TCP includes the controller's TCP offset, which must equal robot.tcp_offset_mm (the runner checks)
+#
+# Each transform: status unmeasured | cad | measured, translation_m [x, y, z] of the fisheye origin in the parent
+# frame, rotation_matrix (rows; columns are the fisheye's axes in the parent frame), source (where the numbers came
+# from). An unmeasured transform is refused unless the caller is told to allow it (code checks only: its labels or
+# targets would be wrong).
+#
+# Crops: [centre x, centre y, half side] in view pixels at 640 x 400 (one view of the 2560 x 800 packed frame, halved);
+# null takes the centred square. The robot crop is the glove crop moved by the measured glove-to-robot image offset, so
+# both give the same picture at the same joints.
+
+glove:
+  camleft_to_fisheye:
+    # Since 2026-11-20 the shared frame is the xArm flange frame at the adapter plate's centre, not the fisheye (see
+    # the note above): this is the left board camera to that frame, from the user's CAD points (cad_points below).
+    status: cad
+    source: "Onshape points of 2026-11-20 (cad_points): left board camera optical frame to the xArm flange frame at the adapter plate centre; flange axes x down, y left, z forward on the level hand"
+    translation_m: [0.029975, 0.01273, -0.078155]
+    rotation_matrix: [[-1.0, 0.0, 0.0], [0.0, -0.707166, 0.707048], [0.0, 0.707048, 0.707166]]
+  crops:
+    view0: null
+    view1: null
+
+robot:
+  # The controller TCP offset [x, y, z, roll, pitch, yaw] (mm, deg) the tcp_to_fisheye numbers assume.
+  tcp_offset_mm: [0, 0, 0, 0, 0, 0]
+  mounts:
+    forward:
+      tcp_to_fisheye:
+        # The shared frame is the flange itself: the adapter plate sits directly on the flange, and
+        # with TCP offset 0 the controller's TCP is the flange. Identity therefore.
+        # ASSUMED, to be confirmed on the arm: the plate is turned on the flange so that at the saved forward start
+        # pose (flange x down, y left, z forward; arm_site.json) the hand is level. A different turn about the flange
+        # axis would turn every replayed motion about the tool axis by that angle.
+        status: cad
+        source: "identity: shared frame = flange (plate directly on the flange, TCP offset 0); plate's turn on the flange assumed from the forward start pose"
+        translation_m: [0.0, 0.0, 0.0]
+        rotation_matrix: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+    down:
+      tcp_to_fisheye:
+        status: unmeasured
+        source: "to fill from the hand and 90 deg adapter CAD"
+        translation_m: [0.0, 0.0, 0.0]
+        rotation_matrix: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+  crops:
+    view0: null
+    view1: null
+
+# Raw CAD measurements from the user (Onshape, 2026-11-20), kept here until they are complete enough to fill the
+# transforms above; nothing reads this section. All in millimetres, in the axes of "Mate connector 1 of Hand_frame"
+# (a connector of the hand part present on the glove and on the robot hand; Onshape reports second selection minus
+# first, the hand connector selected first).
+#   - The camera's lens axis points from board_camera_mount to board_camera_lens: (+x, -y) at 45 deg, no z.
+#   - The measured board camera is the left one (cam1, /ego/camera/1): SLAM's pose camera, so no
+#     stereo conversion is needed.
+#   - The glove side is complete as camleft_to_hand below; glove.camleft_to_fisheye above is that transform carried on
+#     to the flange frame at the plate centre.
+#   - Robot: the plate sits directly on the flange (user); forward mounting (arm_site.json). How the plate is turned on
+#     the flange is assumed from the forward start pose (see robot.mounts.forward), not measured.
+cad_points:
+  frame: "Mate connector 1 of Hand_frame"
+  frame_axes_in_the_world: "+z up, -y forward, +x left"
+  glove:
+    # the left board camera (cam1)
+    board_camera_lens: [56.156, -0.773, -79.975]      # Mate connector 3 of Cam_Frame, approx lens centre
+    board_camera_mount: [50.146, 5.238, -79.975]      # Mate connector 1 of Cam_Frame, on the lens axis 8.5 mm behind
+    right_board_camera_lens: [56.156, -0.773, -19.975]   # Mate connector 5 of Cam_Frame; 60.000 mm from the left lens along hand +z
+    # Derived (2026-11-20): the left camera's optical frame (x toward the right camera, y down, z out of the lens) and
+    # the hand connector in it. The calibrated stereo pair has the right camera at +59.80 mm x of the left, as here.
+    # CAD only: the real lens axis and the optical centre along it can differ by a degree and a few mm.
+    camleft_axes_in_hand: {x: [0, 0, 1], y: [-0.70717, -0.70705, 0], z: [0.70705, -0.70717, 0]}
+    camleft_to_hand:
+      translation_m: [0.079975, 0.039165, -0.040252]
+      rotation_matrix: [[0, 0, 1], [-0.707166, -0.707048, 0], [0.707048, -0.707166, 0]]
+  robot:
+    xarm_adapter_centre: [-8.106, 45.495, -50.000]    # Mate connector 3 of the adapter plate mounted on the xArm
+    # Bolt holes of the plate, 25.000 mm from the centre (50 mm circle), relative to the centre, in the hand connector's
+    # axes; "upper" and "left" as seen facing the plate with the adapter connector's +X up and +Y left (user).
+    adapter_hole_upper_left_from_centre: [17.678, 0.025, 17.678]      # Mate connector 4 of the adapter
+    adapter_hole_upper_right_from_centre: [-17.678, -0.025, 17.678]   # Mate connector 5 of the adapter
+    # Derived: the adapter connector's axes in the hand connector's axes. The plate's normal (adapter +Z) is hand +Y.
+    adapter_axes_in_hand: {x: [0, 0, 1], y: [1, 0, 0], z: [0, 1, 0]}

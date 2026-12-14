@@ -1,0 +1,14 @@
+{
+  "verified": false,
+  "clock_compatibility_verified": false,
+  "scale_to_si": null,
+  "axis_definition": null,
+  "imu_frame_id": "imu_sensor",
+  "evidence": [],
+  "required_checks": [
+    "Identify active firmware and driver, full-scale registers and conversion formula",
+    "Confirm stationary acceleration norm and gyro bias using this native raw stream",
+    "Controlled known rotations and orientations establish scale, axis order and signs",
+    "Confirm individual sample time and image acquisition time share a compatible clock"
+  ]
+}

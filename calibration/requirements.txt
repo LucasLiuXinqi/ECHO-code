@@ -1,0 +1,15 @@
+# Calibration dependencies.
+#
+# These are the same two packages `pip install -e .` pulls in from
+# pyproject.toml. This file exists for running calibration from a bare clone
+# without installing the `echo` package:
+#   pip install -r calibration/requirements.txt
+#
+# Stage 1 (glove encoders) needs only PyYAML plus `adb` on PATH.
+# Stages 2 and 3 additionally need pyserial to reach the motor bus.
+
+PyYAML>=5.1
+pyserial>=3.5
+
+# Tests only:
+#   pip install pytest

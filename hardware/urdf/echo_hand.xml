@@ -1,0 +1,121 @@
+<mujoco model="echo_hand">
+  <compiler angle="radian" />
+  <visual>
+    <global offwidth="1024" offheight="1024" />
+  </visual>
+  <asset>
+    <mesh name="base_black" content_type="model/stl" file="meshes/base_black.stl" />
+    <mesh name="base_grey" content_type="model/stl" file="meshes/base_grey.stl" />
+    <mesh name="base_white" content_type="model/stl" file="meshes/base_white.stl" />
+    <mesh name="thumb_black" content_type="model/stl" file="meshes/thumb_black.stl" />
+    <mesh name="thumb_blue" content_type="model/stl" file="meshes/thumb_blue.stl" />
+    <mesh name="thumb_collision_00" content_type="model/stl" file="meshes/thumb_collision_00.stl" />
+    <mesh name="thumb_collision_01" content_type="model/stl" file="meshes/thumb_collision_01.stl" />
+    <mesh name="thumb_collision_02" content_type="model/stl" file="meshes/thumb_collision_02.stl" />
+    <mesh name="index_main_black" content_type="model/stl" file="meshes/index_main_black.stl" />
+    <mesh name="index_main_grey" content_type="model/stl" file="meshes/index_main_grey.stl" />
+    <mesh name="index_main_white" content_type="model/stl" file="meshes/index_main_white.stl" />
+    <mesh name="index_main_collision_00" content_type="model/stl" file="meshes/index_main_collision_00.stl" />
+    <mesh name="index_tip_blue" content_type="model/stl" file="meshes/index_tip_blue.stl" />
+    <mesh name="index_tip_collision_00" content_type="model/stl" file="meshes/index_tip_collision_00.stl" />
+    <mesh name="ring_main_black" content_type="model/stl" file="meshes/ring_main_black.stl" />
+    <mesh name="ring_main_grey" content_type="model/stl" file="meshes/ring_main_grey.stl" />
+    <mesh name="ring_main_white" content_type="model/stl" file="meshes/ring_main_white.stl" />
+    <mesh name="ring_main_collision_00" content_type="model/stl" file="meshes/ring_main_collision_00.stl" />
+    <mesh name="ring_tip_blue" content_type="model/stl" file="meshes/ring_tip_blue.stl" />
+    <mesh name="ring_tip_white" content_type="model/stl" file="meshes/ring_tip_white.stl" />
+    <mesh name="ring_tip_collision_00" content_type="model/stl" file="meshes/ring_tip_collision_00.stl" />
+    <mesh name="wrist_cam_up_blue" content_type="model/stl" file="meshes/wrist_cam_up_blue.stl" />
+    <mesh name="wrist_cam_up_light" content_type="model/stl" file="meshes/wrist_cam_up_light.stl" />
+    <mesh name="wrist_cam_low_blue" content_type="model/stl" file="meshes/wrist_cam_low_blue.stl" />
+    <mesh name="wrist_cam_low_light" content_type="model/stl" file="meshes/wrist_cam_low_light.stl" />
+  </asset>
+  <worldbody>
+    <body name="base">
+      <inertial pos="-0.0337341 0.0226177 0.00291857" quat="-0.0205596 0.706992 -0.103726 0.699272" mass="0.49012" diaginertia="0.000717546 0.000575092 0.000480992" />
+      <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.118 0.118 0.118 1" density="0" mesh="base_black" />
+      <geom pos="1.8735e-16 -2.70617e-16 2.42861e-16" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.647 0.647 0.647 1" density="0" mesh="base_grey" />
+      <geom pos="3.19189e-16 -1.97758e-16 -4.2826e-18" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" density="0" mesh="base_white" />
+      <body name="thumb" pos="-0.00784973 -0.0273335 0.00693385">
+        <inertial pos="0.00840674 0.000129933 -0.038629" quat="0.920539 -0.359916 -0.00298711 0.151857" mass="0.02442" diaginertia="1.56554e-05 1.39189e-05 6.64356e-06" />
+        <joint name="thumb" range="0 0.73304" actuatorfrcrange="-3.43 3.43" axis="0 0.642788 -0.766044" armature="0.005" damping="0.3" />
+        <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.118 0.118 0.118 1" density="0" mesh="thumb_black" />
+        <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.231 0.38 0.706 1" density="0" mesh="thumb_blue" />
+        <geom pos="-6.93889e-17 1.56125e-16 6.38378e-16" quat="1 0 0 0" type="mesh" rgba="0.231 0.38 0.706 1" mesh="thumb_collision_00" />
+        <geom pos="-6.93889e-17 6.76542e-17 5.55112e-16" quat="1 0 0 0" type="mesh" rgba="0.231 0.38 0.706 1" mesh="thumb_collision_01" />
+        <geom pos="-5.20417e-17 -1.51788e-17 3.40006e-16" quat="1 0 0 0" type="mesh" rgba="0.231 0.38 0.706 1" mesh="thumb_collision_02" />
+        <body name="pad_thumb_tip" pos="0.00825 -0.0192164 -0.0743765" quat="0.305741 -0.952115 0 0" />
+        <body name="pad_thumb_mid" pos="0.00825 -0.00864546 -0.0654199" quat="0.379551 -0.925171 0 0" />
+        <body name="pad_thumb_end" pos="0.00825 0.000807049 -0.0551925" quat="0.423256 -0.90601 0 0" />
+      </body>
+      <body name="index_main" pos="-0.0175997 0.0502847 -0.0461318">
+        <inertial pos="0.0152825 -0.00454454 -0.0378772" quat="0.732743 -0.00575023 0.000721585 0.680481" mass="0.04746" diaginertia="1.76913e-05 1.60013e-05 5.34594e-06" />
+        <joint name="index_main" range="0 1.36136" actuatorfrcrange="-3.43 3.43" axis="-1 0 0" armature="0.005" damping="0.3" />
+        <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.118 0.118 0.118 1" density="0" mesh="index_main_black" />
+        <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.647 0.647 0.647 1" density="0" mesh="index_main_grey" />
+        <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" density="0" mesh="index_main_white" />
+        <geom pos="-7.80626e-17 9.36751e-17 2.63678e-16" quat="1 0 0 0" type="mesh" rgba="1 1 1 1" mesh="index_main_collision_00" />
+        <body name="index_tip" pos="0.00235 -0.00401837 -0.0680147">
+          <inertial pos="0.0139486 0.00317804 -0.0104467" quat="0.710894 0.194876 0.0570555 0.673348" mass="0.01187" diaginertia="2.77231e-06 2.24575e-06 1.43403e-06" />
+          <joint name="index_tip" range="0 1.8326" actuatorfrcrange="-2.78 2.78" axis="-1 0 0" armature="0.005" damping="0.3" />
+          <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.231 0.38 0.706 1" density="0" mesh="index_tip_blue" />
+          <geom quat="1 0 0 0" type="mesh" rgba="0.231 0.38 0.706 1" mesh="index_tip_collision_00" />
+          <body name="pad_index" pos="0.01225 -0.00344808 -0.0248482" quat="0.580703 0.814116 0 0" />
+        </body>
+        <body name="pad_index_mid" pos="0.0145003 -0.0168552 -0.049302" quat="0.681998 0.731354 0 0" />
+      </body>
+      <body name="ring_main" pos="-0.0200997 0.0502847 -0.0461318">
+        <inertial pos="-0.0280418 -0.00404221 -0.0383132" quat="0.5047 0.49855 0.516099 0.479967" mass="0.07159" diaginertia="4.8203e-05 2.87213e-05 2.50517e-05" />
+        <joint name="ring_main" range="0 1.36136" actuatorfrcrange="-3.43 3.43" axis="-1 0 0" armature="0.005" damping="0.3" />
+        <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.118 0.118 0.118 1" density="0" mesh="ring_main_black" />
+        <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.647 0.647 0.647 1" density="0" mesh="ring_main_grey" />
+        <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" density="0" mesh="ring_main_white" />
+        <geom pos="1.63064e-16 9.36751e-17 2.63678e-16" quat="1 0 0 0" type="mesh" rgba="1 1 1 1" mesh="ring_main_collision_00" />
+        <body name="ring_tip" pos="-0.05875 -0.00401837 -0.0680147">
+          <inertial pos="0.0281476 0.00318819 -0.0109112" quat="0.443031 0.550048 0.449951 0.546548" mass="0.02269" diaginertia="1.02128e-05 7.80652e-06 4.23156e-06" />
+          <joint name="ring_tip" range="0 1.8326" actuatorfrcrange="-2.78 2.78" axis="-1 0 0" armature="0.005" damping="0.3" />
+          <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.231 0.38 0.706 1" density="0" mesh="ring_tip_blue" />
+          <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" density="0" mesh="ring_tip_white" />
+          <geom quat="1 0 0 0" type="mesh" rgba="1 1 1 1" mesh="ring_tip_collision_00" />
+          <body name="pad_ring" pos="0.02825 -0.00339604 -0.0249993" quat="0.580703 0.814116 0 0" />
+        </body>
+        <body name="pad_ring_mid" pos="-0.0304997 -0.0168552 -0.049302" quat="0.681998 0.731354 0 0" />
+      </body>
+      <body name="wrist_cam_up" pos="-0.0329343 0.0571745 -0.0457442">
+        <inertial pos="0.0757645 -0.0213453 0.0301713" quat="0.60372 0.297736 0.696631 0.248154" mass="0.01963" diaginertia="6.02856e-06 5.52686e-06 1.53677e-06" />
+        <geom pos="-2.77556e-16 6.93889e-17 -8.67362e-17" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.231 0.38 0.706 1" density="0" mesh="wrist_cam_up_blue" />
+        <geom pos="-6.38378e-16 2.01228e-16 -2.77556e-16" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.918 0.918 0.918 1" density="0" mesh="wrist_cam_up_light" />
+        <body name="wrist_cam_up_optical" pos="0.083504 -0.028339 0.019929" quat="0.366676 0.604543 -0.702974 0.0768368">
+          <camera name="wrist_cam_up" pos="0 0 0" quat="0 1 0 0" fovy="120" />
+          <camera name="wrist_cam_up_cube0" pos="0 0 0" xyaxes="0 0 -1 0 -1 0" fovy="90" />
+          <camera name="wrist_cam_up_cube1" pos="0 0 0" xyaxes="1 0 0 0 0 1" fovy="90" />
+          <camera name="wrist_cam_up_cube2" pos="0 0 0" xyaxes="1 0 -0 0 -1 0" fovy="90" />
+          <camera name="wrist_cam_up_cube3" pos="0 0 0" xyaxes="-0 0 1 0 -1 0" fovy="90" />
+          <camera name="wrist_cam_up_cube4" pos="0 0 0" xyaxes="-1 0 0 0 0 1" fovy="90" />
+          <camera name="wrist_cam_up_cube5" pos="0 0 0" xyaxes="-1 0 0 0 -1 0" fovy="90" />
+        </body>
+      </body>
+      <body name="wrist_cam_low" pos="-0.127964 -0.0589574 -0.0328387" quat="0.674877 0.211042 0.243085 0.664012">
+        <inertial pos="0.0881018 -0.0222249 0.029769" quat="0.688419 -0.0816377 0.228548 0.683506" mass="0.01229" diaginertia="1.5662e-06 1.24923e-06 7.54311e-07" />
+        <geom pos="-2.77556e-16 6.93889e-17 -8.67362e-17" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.231 0.38 0.706 1" density="0" mesh="wrist_cam_low_blue" />
+        <geom pos="-2.35922e-16 5.89806e-17 -8.32667e-17" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.918 0.918 0.918 1" density="0" mesh="wrist_cam_low_light" />
+        <body name="wrist_cam_low_optical" pos="0.083504 -0.028339 0.019929" quat="0.366676 0.604543 -0.702974 0.0768368">
+          <camera name="wrist_cam_low" pos="0 0 0" quat="0 1 0 0" fovy="120" />
+          <camera name="wrist_cam_low_cube0" pos="0 0 0" xyaxes="0 0 -1 0 -1 0" fovy="90" />
+          <camera name="wrist_cam_low_cube1" pos="0 0 0" xyaxes="1 0 0 0 0 1" fovy="90" />
+          <camera name="wrist_cam_low_cube2" pos="0 0 0" xyaxes="1 0 -0 0 -1 0" fovy="90" />
+          <camera name="wrist_cam_low_cube3" pos="0 0 0" xyaxes="-0 0 1 0 -1 0" fovy="90" />
+          <camera name="wrist_cam_low_cube4" pos="0 0 0" xyaxes="-1 0 0 0 0 1" fovy="90" />
+          <camera name="wrist_cam_low_cube5" pos="0 0 0" xyaxes="-1 0 0 0 -1 0" fovy="90" />
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="thumb" joint="thumb" kp="5" ctrlrange="0 0.73304" forcerange="-3.43 3.43" />
+    <position name="index_main" joint="index_main" kp="5" ctrlrange="0 1.36136" forcerange="-3.43 3.43" />
+    <position name="index_tip" joint="index_tip" kp="5" ctrlrange="0 1.8326" forcerange="-2.78 2.78" />
+    <position name="ring_main" joint="ring_main" kp="5" ctrlrange="0 1.36136" forcerange="-3.43 3.43" />
+    <position name="ring_tip" joint="ring_tip" kp="5" ctrlrange="0 1.8326" forcerange="-2.78 2.78" />
+  </actuator>
+</mujoco>

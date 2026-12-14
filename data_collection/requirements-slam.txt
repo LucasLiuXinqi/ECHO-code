@@ -1,0 +1,7 @@
+# Tested the server offline-processing environment (Python 3.10, x86_64).
+numpy==1.26.4
+pyarrow==21.0.0
+PyYAML==6.0.2
+opencv-python-headless==4.11.0.86
+rosbags==0.11.0
+h5py==3.11.0  # import_droid_robot.py (DROID robot-dataset trajectory.h5)

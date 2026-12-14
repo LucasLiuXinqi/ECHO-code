@@ -1,0 +1,266 @@
+{
+ "source": "Onshape hand assembly, read 2026-12-01 with hardware/cad/read_onshape_hand.py and the pad mate connectors added by the user the same day",
+ "frame": "the assembly's own frame, mm; an axis is the mate connector's z axis; a pad's z is its outward normal",
+ "pose": "as saved in the CAD: thumb 0, index_main -4, ring_main +4, both tips -15 deg (the open limits)",
+ "joints": {
+  "thumb": {
+   "mate": "Thumb",
+   "origin_mm": [
+    -7.85,
+    -27.334,
+    6.934
+   ],
+   "axis": [
+    -0.0,
+    -0.6428,
+    0.766
+   ],
+   "cad_limits_deg": [
+    -42,
+    0
+   ]
+  },
+  "index_tip": {
+   "mate": "Index_Tip",
+   "origin_mm": [
+    -15.25,
+    46.266,
+    -114.146
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "cad_limits_deg": [
+    -15,
+    90
+   ]
+  },
+  "index_main": {
+   "mate": "Index_Main",
+   "origin_mm": [
+    -17.6,
+    50.285,
+    -46.132
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "cad_limits_deg": [
+    -4,
+    74
+   ]
+  },
+  "ring_tip": {
+   "mate": "Ring_Tip",
+   "origin_mm": [
+    -78.85,
+    46.266,
+    -114.146
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    -0.0
+   ],
+   "cad_limits_deg": [
+    -15,
+    90
+   ]
+  },
+  "ring_main": {
+   "mate": "Revolute 1",
+   "origin_mm": [
+    -20.1,
+    50.285,
+    -46.132
+   ],
+   "axis": [
+    1.0,
+    -0.0,
+    0.0
+   ],
+   "cad_limits_deg": [
+    -74,
+    4
+   ]
+  }
+ },
+ "pads": {
+  "index": {
+   "origin_mm": [
+    -3.0,
+    42.818,
+    -138.995
+   ],
+   "x": [
+    1.0,
+    -0.0,
+    -0.0
+   ],
+   "z": [
+    -0.0,
+    -0.9455,
+    -0.3256
+   ]
+  },
+  "ring": {
+   "origin_mm": [
+    -50.6,
+    42.87,
+    -139.146
+   ],
+   "x": [
+    1.0,
+    -0.0,
+    0.0
+   ],
+   "z": [
+    -0.0,
+    -0.9455,
+    -0.3256
+   ]
+  },
+  "thumb_tip": {
+   "origin_mm": [
+    0.4,
+    -46.55,
+    -67.443
+   ],
+   "x": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "z": [
+    0.0,
+    0.5822,
+    -0.813
+   ]
+  },
+  "thumb_mid": {
+   "origin_mm": [
+    0.4,
+    -35.979,
+    -58.486
+   ],
+   "x": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "z": [
+    0.0,
+    0.7023,
+    -0.7119
+   ]
+  },
+  "thumb_end": {
+   "origin_mm": [
+    0.4,
+    -26.526,
+    -48.259
+   ],
+   "x": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "z": [
+    0.0,
+    0.767,
+    -0.6417
+   ]
+  }
+ },
+ "other_connectors": {
+  "Mate connector 1": {
+   "origin_mm": [
+    15.05,
+    46.008,
+    -96.121
+   ],
+   "x": [
+    0.0,
+    0.8988,
+    -0.4384
+   ],
+   "z": [
+    1.0,
+    -0.0,
+    0.0
+   ]
+  },
+  "Mate connector 2": {
+   "origin_mm": [
+    15.15,
+    46.266,
+    -114.146
+   ],
+   "x": [
+    0.0,
+    0.9455,
+    0.3256
+   ],
+   "z": [
+    1.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "Mate connector 3": {
+   "origin_mm": [
+    -34.85,
+    22.679,
+    33.139
+   ],
+   "x": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "z": [
+    0.0,
+    -0.0014,
+    1.0
+   ]
+  },
+  "Mate connector 4": {
+   "origin_mm": [
+    -17.172,
+    40.357,
+    33.163
+   ],
+   "x": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "z": [
+    0.0,
+    -0.0014,
+    1.0
+   ]
+  },
+  "Mate connector 5": {
+   "origin_mm": [
+    -17.172,
+    5.002,
+    33.114
+   ],
+   "x": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "z": [
+    0.0,
+    -0.0014,
+    1.0
+   ]
+  }
+ }
+}

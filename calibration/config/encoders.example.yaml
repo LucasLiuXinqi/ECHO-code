@@ -1,0 +1,61 @@
+# Example output of `calibrate_glove.py` -- the schema, with units documented.
+#
+# This file is illustrative. Your real calibration is written to
+# calibration/output/glove_encoder_endpoints.yaml and is gitignored: these
+# numbers describe one physical build and are meaningless on another.
+
+created_utc: "2026-08-12T18:00:00Z"
+source: sensor_board_adb_i2c
+address: "0x36"            # AS5600 fixed I2C address (no address-select pins)
+counts_per_revolution: 4096 # 12-bit angle
+sample_period_s: 0.02      # polling period during capture
+samples_per_capture: 25    # samples averaged per held pose
+settle_s: 0.5              # settle time before a burst is collected
+auto_mapped: true          # joint->bus found by motion detection
+motion_detect_s: 4.0
+motion_threshold_counts: 20
+
+# Joint order. One encoder per I2C bus, because the address is fixed.
+mapping:
+  - {name: thumb, bus: 5}
+  - {name: index_tip, bus: 6}
+  - {name: index_main, bus: 7}
+  - {name: ring_tip, bus: 8}
+  - {name: ring_main, bus: 9}
+
+encoders:
+  thumb:
+    name: thumb
+    encoder_id: 0
+    bus: 5                       # /dev/i2c-5 on the sensor board
+    address: "0x36"
+    open_raw: 1820               # counts, 0-4095, joint fully open
+    closed_raw: 2410             # counts, joint fully closed
+    open_angle_rad: 2.79252666
+    closed_angle_rad: 3.69770166
+    # Signed span, taking the SHORT way around the circle. Joints whose travel
+    # crosses the encoder's zero point rely on this; a naive subtraction would
+    # read almost a full revolution in the wrong direction.
+    delta_counts_shortest: 590
+    delta_angle_rad_shortest: 0.905175
+    direction: 1                 # +1 if counts increase on closing, else -1
+    open_capture:
+      raw: 1820
+      angle_rad: 2.79252666
+      angle_deg: 159.9609375
+      samples: 25
+      jitter_counts: 3           # peak-to-peak spread; tens means a bad capture
+      status: "0x20"             # 0x20 = magnet detected, airgap in range
+      magnet_detected: true
+      too_low: false             # magnet too far
+      too_high: false            # magnet too close
+    closed_capture:
+      raw: 2410
+      angle_rad: 3.69770166
+      angle_deg: 211.81640625
+      samples: 25
+      jitter_counts: 4
+      status: "0x20"
+      magnet_detected: true
+      too_low: false
+      too_high: false

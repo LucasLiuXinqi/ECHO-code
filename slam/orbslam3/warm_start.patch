@@ -1,0 +1,469 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 016e743..fbe8fc6 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -14,12 +14,12 @@ set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -march=native")
+ 
+ # Check C++11 or C++0x support
+ include(CheckCXXCompilerFlag)
+-CHECK_CXX_COMPILER_FLAG("-std=c++11" COMPILER_SUPPORTS_CXX11)
++CHECK_CXX_COMPILER_FLAG("-std=c++14" COMPILER_SUPPORTS_CXX11)
+ CHECK_CXX_COMPILER_FLAG("-std=c++0x" COMPILER_SUPPORTS_CXX0X)
+ if(COMPILER_SUPPORTS_CXX11)
+-   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
++   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++14")
+    add_definitions(-DCOMPILEDWITHC11)
+-   message(STATUS "Using flag -std=c++11.")
++   message(STATUS "Using flag -std=c++14.")
+ elseif(COMPILER_SUPPORTS_CXX0X)
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++0x")
+    add_definitions(-DCOMPILEDWITHC0X)
+diff --git a/Thirdparty/DBoW2/CMakeLists.txt b/Thirdparty/DBoW2/CMakeLists.txt
+index c312b25..25c61fb 100644
+--- a/Thirdparty/DBoW2/CMakeLists.txt
++++ b/Thirdparty/DBoW2/CMakeLists.txt
+@@ -1,3 +1,4 @@
++set(CMAKE_CXX_STANDARD 14)
+ cmake_minimum_required(VERSION 2.8)
+ project(DBoW2)
+ 
+diff --git a/Thirdparty/g2o/CMakeLists.txt b/Thirdparty/g2o/CMakeLists.txt
+index 1a32ff9..a820295 100644
+--- a/Thirdparty/g2o/CMakeLists.txt
++++ b/Thirdparty/g2o/CMakeLists.txt
+@@ -1,3 +1,4 @@
++set(CMAKE_CXX_STANDARD 14)
+ CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
+ SET(CMAKE_LEGACY_CYGWIN_WIN32 0)
+ 
+diff --git a/include/LocalMapping.h b/include/LocalMapping.h
+index dd04a3d..2458fa9 100644
+--- a/include/LocalMapping.h
++++ b/include/LocalMapping.h
+@@ -111,6 +111,13 @@ public:
+     bool mbFarPoints;
+     float mThFarPoints;
+ 
++    // ECHO warm start (stereo-inertial, Settings::imuWarmStart): bias priors centred on a calibrated bias.
++    void SetWarmStart(const IMU::Bias &b, float sigmaGyro, float sigmaAcc, bool refine);
++    bool mbWarmStart = false;
++    bool mbWarmRefine = false;
++    Eigen::Vector3f mWarmBg = Eigen::Vector3f::Zero(), mWarmBa = Eigen::Vector3f::Zero();
++    float mWarmInfoG = 0.f, mWarmInfoA = 0.f;
++
+ #ifdef REGISTER_TIMES
+     vector<double> vdKFInsert_ms;
+     vector<double> vdMPCulling_ms;
+diff --git a/include/Optimizer.h b/include/Optimizer.h
+index 5013f9b..7887765 100644
+--- a/include/Optimizer.h
++++ b/include/Optimizer.h
+@@ -52,7 +52,9 @@ public:
+                                  const bool bRobust = true);
+     void static GlobalBundleAdjustemnt(Map* pMap, int nIterations=5, bool *pbStopFlag=NULL,
+                                        const unsigned long nLoopKF=0, const bool bRobust = true);
+-    void static FullInertialBA(Map *pMap, int its, const bool bFixLocal=false, const unsigned long nLoopKF=0, bool *pbStopFlag=NULL, bool bInit=false, float priorG = 1e2, float priorA=1e6, Eigen::VectorXd *vSingVal = NULL, bool *bHess=NULL);
++    // ECHO warm start: priorBg/priorBa are the means of the bias priors (upstream: zero).
++    void static FullInertialBA(Map *pMap, int its, const bool bFixLocal=false, const unsigned long nLoopKF=0, bool *pbStopFlag=NULL, bool bInit=false, float priorG = 1e2, float priorA=1e6, Eigen::VectorXd *vSingVal = NULL, bool *bHess=NULL,
++                               const Eigen::Vector3f &priorBg = Eigen::Vector3f::Zero(), const Eigen::Vector3f &priorBa = Eigen::Vector3f::Zero());
+ 
+     void static LocalBundleAdjustment(KeyFrame* pKF, bool *pbStopFlag, Map *pMap, int& num_fixedKF, int& num_OptKF, int& num_MPs, int& num_edges);
+ 
+@@ -94,7 +96,8 @@ public:
+     static Eigen::MatrixXd Marginalize(const Eigen::MatrixXd &H, const int &start, const int &end);
+ 
+     // Inertial pose-graph
+-    void static InertialOptimization(Map *pMap, Eigen::Matrix3d &Rwg, double &scale, Eigen::Vector3d &bg, Eigen::Vector3d &ba, bool bMono, Eigen::MatrixXd  &covInertial, bool bFixedVel=false, bool bGauss=false, float priorG = 1e2, float priorA = 1e6);
++    void static InertialOptimization(Map *pMap, Eigen::Matrix3d &Rwg, double &scale, Eigen::Vector3d &bg, Eigen::Vector3d &ba, bool bMono, Eigen::MatrixXd  &covInertial, bool bFixedVel=false, bool bGauss=false, float priorG = 1e2, float priorA = 1e6,
++                                     const Eigen::Vector3f &priorBg = Eigen::Vector3f::Zero(), const Eigen::Vector3f &priorBa = Eigen::Vector3f::Zero());
+     void static InertialOptimization(Map *pMap, Eigen::Vector3d &bg, Eigen::Vector3d &ba, float priorG = 1e2, float priorA = 1e6);
+     void static InertialOptimization(Map *pMap, Eigen::Matrix3d &Rwg, double &scale);
+ 
+diff --git a/include/Settings.h b/include/Settings.h
+index beab7de..0bc7e73 100644
+--- a/include/Settings.h
++++ b/include/Settings.h
+@@ -92,6 +92,18 @@ namespace ORB_SLAM3 {
+         Sophus::SE3f Tbc() {return Tbc_;}
+         bool insertKFsWhenLost() {return insertKFsWhenLost_;}
+ 
++        // ECHO warm start (stereo-inertial): a calibrated IMU bias, measured by an earlier run that had an
++        // initialisation motion, replaces the zero-mean bias prior of the inertial initialisation, so the IMU
++        // initialises at rest. Keys IMU.WarmBiasGyroX..Z (rad/s), IMU.WarmBiasAccX..Z (m/s^2), IMU.WarmSigmaGyro,
++        // IMU.WarmSigmaAcc (prior standard deviations) and IMU.WarmRefine (0: VIBA 1 and 2 are skipped; 1: they run
++        // with the warm prior). Absent keys: upstream behaviour.
++        bool imuWarmStart() {return imuWarmStart_;}
++        Eigen::Vector3f warmBiasGyro() {return warmBiasGyro_;}
++        Eigen::Vector3f warmBiasAcc() {return warmBiasAcc_;}
++        float warmSigmaGyro() {return warmSigmaGyro_;}
++        float warmSigmaAcc() {return warmSigmaAcc_;}
++        bool warmRefine() {return warmRefine_;}
++
+         float depthMapFactor() {return depthMapFactor_;}
+ 
+         int nFeatures() {return nFeatures_;}
+@@ -192,6 +204,10 @@ namespace ORB_SLAM3 {
+         float imuFrequency_;
+         Sophus::SE3f Tbc_;
+         bool insertKFsWhenLost_;
++        bool imuWarmStart_ = false;
++        Eigen::Vector3f warmBiasGyro_ = Eigen::Vector3f::Zero(), warmBiasAcc_ = Eigen::Vector3f::Zero();
++        float warmSigmaGyro_ = 0.f, warmSigmaAcc_ = 0.f;
++        bool warmRefine_ = false;
+ 
+         /*
+          * RGBD stuff
+diff --git a/include/System.h b/include/System.h
+index 872c86e..66d5203 100644
+--- a/include/System.h
++++ b/include/System.h
+@@ -193,6 +193,7 @@ public:
+ #endif
+ 
+ private:
++    friend class EchoObserver;
+ 
+     void SaveAtlas(int type);
+     bool LoadAtlas(int type);
+diff --git a/include/Tracking.h b/include/Tracking.h
+index 863c98e..92c6073 100644
+--- a/include/Tracking.h
++++ b/include/Tracking.h
+@@ -171,6 +171,11 @@ public:
+     double t0IMU; // time-stamp of IMU initialization
+     bool mFastInit = false;
+ 
++    // ECHO warm start (stereo-inertial): every new map starts from this calibrated bias, at rest if need be.
++    void SetWarmStart(const IMU::Bias &b);
++    bool mbWarmStart = false;
++    IMU::Bias mWarmBias;
++
+ 
+     vector<MapPoint*> GetLocalMapMPS();
+ 
+diff --git a/src/LocalMapping.cc b/src/LocalMapping.cc
+index 53df332..349eddd 100644
+--- a/src/LocalMapping.cc
++++ b/src/LocalMapping.cc
+@@ -135,7 +135,13 @@ void LocalMapping::Run()
+                             mTinit += mpCurrentKeyFrame->mTimeStamp - mpCurrentKeyFrame->mPrevKF->mTimeStamp;
+                         if(!mpCurrentKeyFrame->GetMap()->GetIniertialBA2())
+                         {
+-                            if((mTinit<10.f) && (dist<0.02))
++                            if((mTinit<10.f) && (dist<0.02) && !mbMonocular)
++                            {
++                                static unsigned long echoInitKept = 0;
++                                if((echoInitKept++ % 50) == 0)
++                                    cout << "ECHO-INIT: stereo, keeping the map through a <2 cm keyframe pair (upstream resets); count " << echoInitKept << endl;
++                            }
++                            else if((mTinit<10.f) && (dist<0.02))
+                             {
+                                 cout << "Not enough motion for initializing. Reseting..." << endl;
+                                 unique_lock<mutex> lock(mMutexReset);
+@@ -1170,6 +1176,16 @@ bool LocalMapping::isFinished()
+     return mbFinished;
+ }
+ 
++void LocalMapping::SetWarmStart(const IMU::Bias &b, float sigmaGyro, float sigmaAcc, bool refine)
++{
++    mbWarmStart = true;
++    mbWarmRefine = refine;
++    mWarmBg << b.bwx, b.bwy, b.bwz;
++    mWarmBa << b.bax, b.bay, b.baz;
++    mWarmInfoG = 1.f / (sigmaGyro * sigmaGyro);
++    mWarmInfoA = 1.f / (sigmaAcc * sigmaAcc);
++}
++
+ void LocalMapping::InitializeIMU(float priorG, float priorA, bool bFIBA)
+ {
+     if (mbResetRequested)
+@@ -1209,6 +1225,20 @@ void LocalMapping::InitializeIMU(float priorG, float priorA, bool bFIBA)
+     mFirstTs=vpKF.front()->mTimeStamp;
+     if(mpCurrentKeyFrame->mTimeStamp-mFirstTs<minTime)
+         return;
++    const bool echoFirstInit = !mpCurrentKeyFrame->GetMap()->isImuInitialized();
++    const bool echoWarm = mbWarmStart && !mbMonocular;
++    float echoPath = 0.f;
++    for(size_t i = 1; i < vpKF.size(); i++) echoPath += (vpKF[i]->GetCameraCenter() - vpKF[i-1]->GetCameraCenter()).norm();
++    // ECHO-WARM: with a calibrated bias the 10 cm rule is not needed: gravity is separable from the bias at rest.
++    if(!mbMonocular && !echoWarm && echoFirstInit)
++    {
++        if(echoPath < 0.10f)
++        {
++            static unsigned long echoWaits = 0;
++            if((echoWaits++ % 50) == 0) cout << "ECHO-INIT: stereo, waiting for 10 cm of keyframe motion before IMU init (" << echoPath << " m)" << endl;
++            return;
++        }
++    }
+ 
+     bInitializing = true;
+ 
+@@ -1263,8 +1293,20 @@ void LocalMapping::InitializeIMU(float priorG, float priorA, bool bFIBA)
+ 
+     mInitTime = mpTracker->mLastFrame.mTimeStamp-vpKF.front()->mTimeStamp;
+ 
++    // ECHO-WARM: every inertial initialisation of a warm-started map (the first one, and VIBA 1 and 2 with
++    // IMU.WarmRefine) centres its bias priors on the calibrated bias with the calibration's uncertainty, instead of
++    // upstream's zero mean (stereo: accelerometer sigma 3 mm/s^2 until VIBA 2, then no prior at all).
++    Eigen::Vector3f priorBg = Eigen::Vector3f::Zero(), priorBa = Eigen::Vector3f::Zero();
++    if(echoWarm)
++    {
++        priorG = mWarmInfoG;
++        priorA = mWarmInfoA;
++        priorBg = mWarmBg;
++        priorBa = mWarmBa;
++    }
++
+     std::chrono::steady_clock::time_point t0 = std::chrono::steady_clock::now();
+-    Optimizer::InertialOptimization(mpAtlas->GetCurrentMap(), mRwg, mScale, mbg, mba, mbMonocular, infoInertial, false, false, priorG, priorA);
++    Optimizer::InertialOptimization(mpAtlas->GetCurrentMap(), mRwg, mScale, mbg, mba, mbMonocular, infoInertial, false, false, priorG, priorA, priorBg, priorBa);
+ 
+     std::chrono::steady_clock::time_point t1 = std::chrono::steady_clock::now();
+ 
+@@ -1299,12 +1341,23 @@ void LocalMapping::InitializeIMU(float priorG, float priorA, bool bFIBA)
+         mpTracker->t0IMU = mpTracker->mCurrentFrame.mTimeStamp;
+         mpCurrentKeyFrame->bImu = true;
+     }
++    if(echoWarm && echoFirstInit)
++    {
++        cout << "ECHO-WARM: IMU initialised from the calibrated bias " << (mpCurrentKeyFrame->mTimeStamp-mFirstTs) << " s after the map started, "
++             << N << " KFs, " << echoPath << " m of keyframe travel; bias gyro " << mbg.transpose() << " acc " << mba.transpose()
++             << "; VIBA 1 and 2 " << (mbWarmRefine ? "follow with the warm prior" : "marked done (skipped)") << endl;
++        if(!mbWarmRefine)
++        {
++            mpCurrentKeyFrame->GetMap()->SetIniertialBA1();
++            mpCurrentKeyFrame->GetMap()->SetIniertialBA2();
++        }
++    }
+ 
+     std::chrono::steady_clock::time_point t4 = std::chrono::steady_clock::now();
+     if (bFIBA)
+     {
+         if (priorA!=0.f)
+-            Optimizer::FullInertialBA(mpAtlas->GetCurrentMap(), 100, false, mpCurrentKeyFrame->mnId, NULL, true, priorG, priorA);
++            Optimizer::FullInertialBA(mpAtlas->GetCurrentMap(), 100, false, mpCurrentKeyFrame->mnId, NULL, true, priorG, priorA, NULL, NULL, priorBg, priorBa);
+         else
+             Optimizer::FullInertialBA(mpAtlas->GetCurrentMap(), 100, false, mpCurrentKeyFrame->mnId, NULL, false);
+     }
+diff --git a/src/ORBmatcher.cc b/src/ORBmatcher.cc
+index 9129683..15ad189 100644
+--- a/src/ORBmatcher.cc
++++ b/src/ORBmatcher.cc
+@@ -1970,7 +1970,7 @@ namespace ORB_SLAM3
+ 
+                         if(mbCheckOrientation)
+                         {
+-                            float rot = pKF->mvKeysUn[i].angle-CurrentFrame.mvKeysUn[bestIdx2].angle;
++                            float rot = ((pKF->NLeft == -1) ? pKF->mvKeysUn[i] : (i < (size_t)pKF->NLeft) ? pKF->mvKeys[i] : pKF->mvKeysRight[i - pKF->NLeft]).angle-CurrentFrame.mvKeysUn[bestIdx2].angle;
+                             if(rot<0.0)
+                                 rot+=360.0f;
+                             int bin = round(rot*factor);
+diff --git a/src/Optimizer.cc b/src/Optimizer.cc
+index b785be3..24ff155 100644
+--- a/src/Optimizer.cc
++++ b/src/Optimizer.cc
+@@ -389,7 +389,8 @@ void Optimizer::BundleAdjustment(const vector<KeyFrame *> &vpKFs, const vector<M
+     }
+ }
+ 
+-void Optimizer::FullInertialBA(Map *pMap, int its, const bool bFixLocal, const long unsigned int nLoopId, bool *pbStopFlag, bool bInit, float priorG, float priorA, Eigen::VectorXd *vSingVal, bool *bHess)
++void Optimizer::FullInertialBA(Map *pMap, int its, const bool bFixLocal, const long unsigned int nLoopId, bool *pbStopFlag, bool bInit, float priorG, float priorA, Eigen::VectorXd *vSingVal, bool *bHess,
++                               const Eigen::Vector3f &priorBg, const Eigen::Vector3f &priorBa)
+ {
+     long unsigned int maxKFid = pMap->GetMaxKFid();
+     const vector<KeyFrame*> vpKFs = pMap->GetAllKeyFrames();
+@@ -572,17 +573,14 @@ void Optimizer::FullInertialBA(Map *pMap, int its, const bool bFixLocal, const l
+         g2o::HyperGraph::Vertex* VG = optimizer.vertex(4*maxKFid+2);
+         g2o::HyperGraph::Vertex* VA = optimizer.vertex(4*maxKFid+3);
+ 
+-        // Add prior to comon biases
+-        Eigen::Vector3f bprior;
+-        bprior.setZero();
+-
+-        EdgePriorAcc* epa = new EdgePriorAcc(bprior);
++        // Add prior to comon biases (ECHO: centred on priorBg/priorBa, zero unless warm-started)
++        EdgePriorAcc* epa = new EdgePriorAcc(priorBa);
+         epa->setVertex(0,dynamic_cast<g2o::OptimizableGraph::Vertex*>(VA));
+         double infoPriorA = priorA; //
+         epa->setInformation(infoPriorA*Eigen::Matrix3d::Identity());
+         optimizer.addEdge(epa);
+ 
+-        EdgePriorGyro* epg = new EdgePriorGyro(bprior);
++        EdgePriorGyro* epg = new EdgePriorGyro(priorBg);
+         epg->setVertex(0,dynamic_cast<g2o::OptimizableGraph::Vertex*>(VG));
+         double infoPriorG = priorG; //
+         epg->setInformation(infoPriorG*Eigen::Matrix3d::Identity());
+@@ -3039,7 +3037,8 @@ Eigen::MatrixXd Optimizer::Marginalize(const Eigen::MatrixXd &H, const int &star
+     return res;
+ }
+ 
+-void Optimizer::InertialOptimization(Map *pMap, Eigen::Matrix3d &Rwg, double &scale, Eigen::Vector3d &bg, Eigen::Vector3d &ba, bool bMono, Eigen::MatrixXd  &covInertial, bool bFixedVel, bool bGauss, float priorG, float priorA)
++void Optimizer::InertialOptimization(Map *pMap, Eigen::Matrix3d &Rwg, double &scale, Eigen::Vector3d &bg, Eigen::Vector3d &ba, bool bMono, Eigen::MatrixXd  &covInertial, bool bFixedVel, bool bGauss, float priorG, float priorA,
++                                     const Eigen::Vector3f &priorBg, const Eigen::Vector3f &priorBa)
+ {
+     Verbose::PrintMess("inertial optimization", Verbose::VERBOSITY_NORMAL);
+     int its = 200;
+@@ -3098,16 +3097,13 @@ void Optimizer::InertialOptimization(Map *pMap, Eigen::Matrix3d &Rwg, double &sc
+         VA->setFixed(false);
+ 
+     optimizer.addVertex(VA);
+-    // prior acc bias
+-    Eigen::Vector3f bprior;
+-    bprior.setZero();
+-
+-    EdgePriorAcc* epa = new EdgePriorAcc(bprior);
++    // prior acc bias (ECHO: centred on priorBg/priorBa, zero unless warm-started)
++    EdgePriorAcc* epa = new EdgePriorAcc(priorBa);
+     epa->setVertex(0,dynamic_cast<g2o::OptimizableGraph::Vertex*>(VA));
+     double infoPriorA = priorA;
+     epa->setInformation(infoPriorA*Eigen::Matrix3d::Identity());
+     optimizer.addEdge(epa);
+-    EdgePriorGyro* epg = new EdgePriorGyro(bprior);
++    EdgePriorGyro* epg = new EdgePriorGyro(priorBg);
+     epg->setVertex(0,dynamic_cast<g2o::OptimizableGraph::Vertex*>(VG));
+     double infoPriorG = priorG;
+     epg->setInformation(infoPriorG*Eigen::Matrix3d::Identity());
+diff --git a/src/Settings.cc b/src/Settings.cc
+index 93a50be..10a445b 100644
+--- a/src/Settings.cc
++++ b/src/Settings.cc
+@@ -315,10 +315,10 @@ namespace ORB_SLAM3 {
+             float cx = readParameter<float>(fSettings,"Camera2.cx",found);
+             float cy = readParameter<float>(fSettings,"Camera2.cy",found);
+ 
+-            float k0 = readParameter<float>(fSettings,"Camera1.k1",found);
+-            float k1 = readParameter<float>(fSettings,"Camera1.k2",found);
+-            float k2 = readParameter<float>(fSettings,"Camera1.k3",found);
+-            float k3 = readParameter<float>(fSettings,"Camera1.k4",found);
++            float k0 = readParameter<float>(fSettings,"Camera2.k1",found);
++            float k1 = readParameter<float>(fSettings,"Camera2.k2",found);
++            float k2 = readParameter<float>(fSettings,"Camera2.k3",found);
++            float k3 = readParameter<float>(fSettings,"Camera2.k4",found);
+ 
+ 
+             vCalibration = {fx,fy,cx,cy,k0,k1,k2,k3};
+@@ -429,6 +429,25 @@ namespace ORB_SLAM3 {
+         else{
+             insertKFsWhenLost_ = true;
+         }
++
++        // ECHO warm start: all eight values are required once IMU.WarmBiasGyroX is present.
++        if(!fSettings["IMU.WarmBiasGyroX"].empty()){
++            const char* axes[3] = {"X", "Y", "Z"};
++            for(int i = 0; i < 3; i++){
++                warmBiasGyro_(i) = readParameter<float>(fSettings,std::string("IMU.WarmBiasGyro")+axes[i],found);
++                warmBiasAcc_(i) = readParameter<float>(fSettings,std::string("IMU.WarmBiasAcc")+axes[i],found);
++            }
++            warmSigmaGyro_ = readParameter<float>(fSettings,"IMU.WarmSigmaGyro",found);
++            warmSigmaAcc_ = readParameter<float>(fSettings,"IMU.WarmSigmaAcc",found);
++            if(!(warmSigmaGyro_ > 0.f) || !(warmSigmaAcc_ > 0.f)){
++                std::cerr << "IMU.WarmSigmaGyro and IMU.WarmSigmaAcc must be positive, aborting..." << std::endl;
++                exit(-1);
++            }
++            warmRefine_ = false;
++            if(!fSettings["IMU.WarmRefine"].empty())
++                warmRefine_ = (bool) readParameter<int>(fSettings,"IMU.WarmRefine",found,false);
++            imuWarmStart_ = true;
++        }
+     }
+ 
+     void Settings::readRGBD(cv::FileStorage& fSettings) {
+@@ -621,6 +640,11 @@ namespace ORB_SLAM3 {
+             output << "\t-Gyro walk: " << settings.gyroWalk_ << endl;
+             output << "\t-Accelerometer walk: " << settings.accWalk_ << endl;
+             output << "\t-IMU frequency: " << settings.imuFrequency_ << endl;
++            if(settings.imuWarmStart_){
++                output << "\t-ECHO warm start gyro bias: " << settings.warmBiasGyro_.transpose() << " rad/s, sigma " << settings.warmSigmaGyro_ << endl;
++                output << "\t-ECHO warm start acc bias: " << settings.warmBiasAcc_.transpose() << " m/s^2, sigma " << settings.warmSigmaAcc_ << endl;
++                output << "\t-ECHO warm start VIBA 1 and 2: " << (settings.warmRefine_ ? "run with the warm prior" : "skipped") << endl;
++            }
+         }
+ 
+         if(settings.sensor_ == System::RGBD || settings.sensor_ == System::IMU_RGBD){
+diff --git a/src/System.cc b/src/System.cc
+index 60d9c51..ca70933 100644
+--- a/src/System.cc
++++ b/src/System.cc
+@@ -196,6 +196,23 @@ System::System(const string &strVocFile, const string &strSettingsFile, const eS
+                                      mSensor==IMU_MONOCULAR || mSensor==IMU_STEREO || mSensor==IMU_RGBD, strSequence);
+     mptLocalMapping = new thread(&ORB_SLAM3::LocalMapping::Run,mpLocalMapper);
+     mpLocalMapper->mInitFr = initFr;
++    // ECHO warm start: a calibrated IMU bias for every map's inertial initialisation (stereo-inertial only).
++    if(settings_ && settings_->imuWarmStart())
++    {
++        if(mSensor!=IMU_STEREO)
++        {
++            cerr << "ECHO-WARM: the IMU warm start is implemented for stereo-inertial only" << endl;
++            exit(-1);
++        }
++        const Eigen::Vector3f bg = settings_->warmBiasGyro(), ba = settings_->warmBiasAcc();
++        IMU::Bias bias(ba(0), ba(1), ba(2), bg(0), bg(1), bg(2));
++        mpTracker->SetWarmStart(bias);
++        mpLocalMapper->SetWarmStart(bias, settings_->warmSigmaGyro(), settings_->warmSigmaAcc(), settings_->warmRefine());
++        cout << "ECHO-WARM: IMU warm start, gyro bias " << bg.transpose() << " rad/s (sigma " << settings_->warmSigmaGyro()
++             << "), acc bias " << ba.transpose() << " m/s^2 (sigma " << settings_->warmSigmaAcc() << "), VIBA 1 and 2 "
++             << (settings_->warmRefine() ? "with the warm prior" : "skipped") << endl;
++    }
++
+     if(settings_)
+         mpLocalMapper->mThFarPoints = settings_->thFarPoints();
+     else
+diff --git a/src/Tracking.cc b/src/Tracking.cc
+index 5191451..3305dfc 100644
+--- a/src/Tracking.cc
++++ b/src/Tracking.cc
+@@ -2146,7 +2146,11 @@ void Tracking::Track()
+             if (mSensor == System::IMU_MONOCULAR || mSensor == System::IMU_STEREO || mSensor == System::IMU_RGBD)
+             {
+                 Verbose::PrintMess("Track lost for less than one second...", Verbose::VERBOSITY_NORMAL);
+-                if(!pCurrentMap->isImuInitialized() || !pCurrentMap->GetIniertialBA2())
++                if(pCurrentMap->isImuInitialized() && !pCurrentMap->GetIniertialBA2() && mSensor == System::IMU_STEREO)
++                {
++                    cout << "ECHO-INIT: stereo, lost after IMU init and before VIBA 2: RECENTLY_LOST instead of a map reset" << endl;
++                }
++                else if(!pCurrentMap->isImuInitialized() || !pCurrentMap->GetIniertialBA2())
+                 {
+                     cout << "IMU is not or recently initialized. Reseting active map..." << endl;
+                     mpSystem->ResetActiveMap();
+@@ -2344,7 +2348,9 @@ void Tracking::StereoInitialization()
+                 return;
+             }
+ 
+-            if (!mFastInit && (mCurrentFrame.mpImuPreintegratedFrame->avgA-mLastFrame.mpImuPreintegratedFrame->avgA).norm()<0.5)
++            // ECHO warm start: the acceleration check guards an initialisation that must separate gravity from an
++            // unknown accelerometer bias; with a calibrated bias the map may start at rest.
++            if (!mFastInit && !mbWarmStart && (mCurrentFrame.mpImuPreintegratedFrame->avgA-mLastFrame.mpImuPreintegratedFrame->avgA).norm()<0.5)
+             {
+                 cout << "not enough acceleration" << endl;
+                 return;
+@@ -2353,8 +2359,15 @@ void Tracking::StereoInitialization()
+             if(mpImuPreintegratedFromLastKF)
+                 delete mpImuPreintegratedFromLastKF;
+ 
+-            mpImuPreintegratedFromLastKF = new IMU::Preintegrated(IMU::Bias(),*mpImuCalib);
++            mpImuPreintegratedFromLastKF = new IMU::Preintegrated(mbWarmStart ? mWarmBias : IMU::Bias(),*mpImuCalib);
+             mCurrentFrame.mpImuPreintegrated = mpImuPreintegratedFromLastKF;
++            if (mbWarmStart)
++            {
++                // The first keyframe takes the frame's bias, and every later keyframe inherits it until IMU init.
++                mCurrentFrame.SetNewBias(mWarmBias);
++                mLastBias = mWarmBias;
++                cout << "ECHO-WARM: stereo map started with the calibrated IMU bias (no acceleration check)" << endl;
++            }
+         }
+ 
+         // Set Frame pose to the origin (In case of inertial SLAM to imu)
+@@ -3977,6 +3990,13 @@ void Tracking::InformOnlyTracking(const bool &flag)
+     mbOnlyTracking = flag;
+ }
+ 
++void Tracking::SetWarmStart(const IMU::Bias &b)
++{
++    mbWarmStart = true;
++    mWarmBias = b;
++    mLastBias = b;
++}
++
+ void Tracking::UpdateFrameIMU(const float s, const IMU::Bias &b, KeyFrame* pCurrentKeyFrame)
+ {
+     Map * pMap = pCurrentKeyFrame->GetMap();

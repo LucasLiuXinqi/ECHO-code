@@ -1,0 +1,22 @@
+device,kind,part,qty,in_cad,unit_price_usd,supplier,notes
+hand,servo,Feetech HLS3915M servo,2,yes,,,
+hand,servo,Feetech HLS3930M servo,3,yes,,,
+hand,bearing,4x7x2.5 mm,4,yes,,,
+hand,bearing,5x8x2.5 mm,2,yes,,,
+hand,bearing,7x11x3 mm,5,yes,,,
+hand,bearing,8x12x3.5 mm,2,yes,,,
+glove,bearing,5x8x2.5 mm,2,yes,,,
+glove,bearing,7x11x3 mm,2,yes,,,
+glove,bearing,7x11x3 mm (plastic),5,yes,,,
+glove,encoder board,AS5600 magnetic encoder board,5,yes,,,
+glove,screw,M2 x 2.5 mm,10,yes,,,
+glove,screw,M2 x 3 mm,20,yes,,,
+glove,screw,M2 x 4 mm,2,yes,,,
+glove,screw,M2 x 6 mm,16,yes,,,
+glove,screw,M2.5 x 5.56 mm,4,yes,,,
+hand,camera,"180 degree fisheye pair, hardware-synchronised, one USB device, 2560x800 MJPEG at 24 fps",1,no,,,two lenses per device
+glove,camera,"180 degree fisheye pair, the same model as on the hand",1,no,,,
+glove,sensor board,"stereo camera pair (59.8 mm baseline) with an LSM6DSV IMU and an I2C multiplexer, ARM Linux",1,no,,,SLAM module; not included in the glove cost
+hand,adapter,"USB serial adapter for the Feetech servo bus, 1 Mbaud",1,no,,,
+hand,supply,12 V supply for the servo bus,1,no,,,
+both,material,"rubber sheet, 1.5 to 2 mm, for the finger pads",,no,,,

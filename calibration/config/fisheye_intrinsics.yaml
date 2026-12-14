@@ -1,0 +1,100 @@
+# Learning fisheye intrinsics, from calibration/fisheye_intrinsics.py: OpenCV fisheye model
+# (equidistant, k1..k4), fitted at 1280 x 800 per view; `half` is the same at 640 x 400 (the processed recordings and
+# the runner). Units are named by where they sit (glove / robot). 12x9 ChArUco (30 mm, DICT_5X5_1000), 2026-11-24, with
+# the staged fit (central frames first, frames whose own pose start fails left out).
+glove:
+  view0:
+    status: measured
+    recorded_utc: '2026-11-24'
+    source: $ECHO_DATA/calibration/fisheye/glove_20261124T205635Z (the workstation),
+      refit
+    note: glove unit (USB port 3), camera on the glove (its finger hides part of view1);
+      view1 module is the robot's former one
+    model: opencv fisheye (equidistant, k1..k4)
+    full:
+      width: 1280
+      height: 800
+      fx: 599.3686925568622
+      fy: 599.5004953308702
+      cx: 628.4399761295532
+      cy: 414.5730424983406
+    half:
+      width: 640
+      height: 400
+      fx: 299.6843462784311
+      fy: 299.7502476654351
+      cx: 313.9699880647766
+      cy: 207.0365212491703
+    distortion:
+    - -0.18881499000565546
+    - 0.024816749557467255
+    - -0.007052623953423162
+    - 0.0018277572260813745
+    rms_px_full: 0.2186
+    frames_used: 183
+    frames_dropped: 1
+    corners: 11839
+  view1:
+    status: measured
+    recorded_utc: '2026-11-24'
+    source: $ECHO_DATA/calibration/fisheye/glove_20261124T205635Z (the workstation),
+      refit
+    note: glove unit (USB port 3), camera on the glove (its finger hides part of view1);
+      view1 module is the robot's former one
+    model: opencv fisheye (equidistant, k1..k4)
+    full:
+      width: 1280
+      height: 800
+      fx: 602.4973176416066
+      fy: 602.445790423495
+      cx: 627.103140533339
+      cy: 392.0453209807244
+    half:
+      width: 640
+      height: 400
+      fx: 301.2486588208033
+      fy: 301.2228952117475
+      cx: 313.3015702666695
+      cy: 195.7726604903622
+    distortion:
+    - -0.18835113746196258
+    - 0.032008996001749744
+    - -0.02045316978457587
+    - 0.008426960303054305
+    rms_px_full: 0.1968
+    frames_used: 97
+    frames_dropped: 1
+    corners: 4905
+robot:
+  view0:
+    status: measured
+    recorded_utc: '2026-11-24'
+    source: $ECHO_DATA/calibration/fisheye/robot_20261124T204952Z (the workstation),
+      refit
+    note: robot unit (USB port 4), camera on the hand (its thumb hides the lower left);
+      view1 has no module since the swap; corners to 65 deg field angle (99 % within
+      55 deg)
+    model: opencv fisheye (equidistant, k1..k4)
+    full:
+      width: 1280
+      height: 800
+      fx: 600.8485015385625
+      fy: 601.1384188267253
+      cx: 651.9936946982415
+      cy: 479.967930944386
+    half:
+      width: 640
+      height: 400
+      fx: 300.42425076928123
+      fy: 300.56920941336267
+      cx: 325.74684734912074
+      cy: 239.733965472193
+    distortion:
+    - -0.19097711044432983
+    - 0.03683861742171783
+    - -0.024104029882642215
+    - 0.009154241329887946
+    rms_px_full: 0.1814
+    frames_used: 188
+    frames_dropped: 1
+    corners: 13299
