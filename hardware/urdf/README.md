@@ -17,9 +17,10 @@ The two wrist cameras are fixed links, `wrist_cam_up` and `wrist_cam_low`, drawn
 frame at the lens, `wrist_cam_up_optical` and `wrist_cam_low_optical`: z along the view, x to the image's right, y down.
 The lens frames are taken from the camera's CAD body, not measured on a real camera.
 
-Both cameras are the same fisheye module. Its lens, calibrated on the hand, is in `cameras/wrist_fisheye_640x400.yaml`
-(and `_1280x800.yaml`) in the ROS camera_info format: OpenCV's fisheye model, equidistant with four coefficients.
-The orientation of each image about its lens axis was checked against real camera frames.
+Both cameras use the same fisheye module type; each module has its own calibration, in the ROS camera_info format
+(OpenCV's fisheye model, equidistant with four coefficients): `cameras/wrist_fisheye_640x400.yaml` for the up camera
+and `cameras/wrist_fisheye_low_640x400.yaml` for the low one (each also at 1280 x 800). The orientation of the up
+camera's image about its lens axis was checked against real camera frames.
 
 MuJoCo renders pinhole cameras only. `fisheye.py` builds the real fisheye image from six 90° pinhole cameras at each
 lens (`wrist_cam_up_cube0` to `_cube5`), reading each pixel along its ray through the calibrated lens. The output has the

@@ -3,7 +3,8 @@
 
 MuJoCo renders pinhole cameras only. Each wrist camera's optical frame carries six 90 deg pinhole cameras (a cube,
 named <camera>_cube0 .. _cube5, added by check_hand_urdf.py); every output pixel is turned into its ray through the
-calibrated fisheye model (OpenCV fisheye: equidistant with k1..k4, cameras/wrist_fisheye_*.yaml) and read from the cube
+calibrated fisheye model (OpenCV fisheye: equidistant with k1..k4; cameras/wrist_fisheye_*.yaml for the up camera,
+cameras/wrist_fisheye_low_*.yaml for the low one) and read from the cube
 face that ray goes through. Pixels past the lens's image circle (MAX_DEG = 77 deg from the axis, about 154 deg across,
 as measured on real frames) are black. Both camera modules are the same lens, so one file serves both cameras.
 
@@ -27,17 +28,23 @@ import re
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-LENS = {"half": HERE / "cameras" / "wrist_fisheye_640x400.yaml", "full": HERE / "cameras" / "wrist_fisheye_1280x800.yaml"}
+#: each camera's calibrated lens: the up camera = robot view0 (calibrated on the hand); the low camera = the robot's former
+#: view1 module, calibrated on the glove (glove view1). Same lens type, each module with its own centre and coefficients.
+LENS = {("up", "half"): HERE / "cameras" / "wrist_fisheye_640x400.yaml",
+        ("up", "full"): HERE / "cameras" / "wrist_fisheye_1280x800.yaml",
+        ("low", "half"): HERE / "cameras" / "wrist_fisheye_low_640x400.yaml",
+        ("low", "full"): HERE / "cameras" / "wrist_fisheye_low_1280x800.yaml"}
 MAX_DEG = 77.0           # the real lens's image circle: on robot view0 frames the image ends in a thin dark ring at
                          # 296 px from the centre at 640 x 400 = 77 deg through the calibrated lens (74-77 deg in the
                          # clean directions of two frames); beyond it the image is black. The holders start at 82 deg.
 FACE = 512               # pixels per cube face
 
 
-def lens(size: str = "half") -> dict:
-    """The calibrated lens at 640 x 400 ("half") or 1280 x 800 ("full"), from its ROS camera_info file (read without
-    a YAML library: the file's fields are fixed)."""
-    t = LENS[size].read_text()
+def lens(size: str = "half", camera: str = "up") -> dict:
+    """A camera's calibrated lens ("up" or "low", or a camera name ending in one) at 640 x 400 ("half") or 1280 x 800
+    ("full"), from its ROS camera_info file (read without a YAML library: the file's fields are fixed)."""
+    side = "low" if camera.endswith("low") else "up"
+    t = LENS[(side, size)].read_text()
     num = lambda key: float(re.search(rf"^{key}:\s*([\d.]+)", t, re.M).group(1))
     arr = lambda key: [float(v) for v in re.search(rf"^{key}:\n(?:  .*\n)*?  data: \[([^\]]*)\]", t, re.M).group(1).split(",")]
     K, D = arr("camera_matrix"), arr("distortion_coefficients")
@@ -88,7 +95,7 @@ class Fisheye:
                  extra: np.ndarray | None = None):
         """extra: a rotation (3 x 3) of the camera in its optical frame on top of the model's (used to fit a camera's
         direction on a real frame)."""
-        self.m, self.L = m, lens(size)
+        self.m, self.L = m, lens(size, camera)
         self.ids = [mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_CAMERA, f"{camera}_cube{i}") for i in range(6)]
         if min(self.ids) < 0:
             raise ValueError(f"{camera}: no cube cameras in the model (check_hand_urdf.py writes them)")

@@ -1,0 +1,24 @@
+# ECHO low wrist fisheye. ROS camera_info format. The module is the robot's former view1, calibrated on the glove (glove
+# view1), 2026-11-24 (calibration/fisheye_intrinsics.py; OpenCV fisheye = equidistant with k1..k4; 97 frames,
+# 0.1968 px rms at 1280 x 800). Frame: wrist_cam_low_optical in echo_hand.urdf (z along the view, x to the image's
+# right, y down). The up camera has its own file (wrist_fisheye_*.yaml, robot view0).
+image_width: 640
+image_height: 400
+camera_name: echo_wrist_fisheye_low
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [301.248659, 0.0, 313.301570, 0.0, 301.222895, 195.772660, 0.0, 0.0, 1.0]
+distortion_model: equidistant
+distortion_coefficients:
+  rows: 1
+  cols: 4
+  data: [-0.18835114, 0.03200900, -0.02045317, 0.00842696]
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+projection_matrix:
+  rows: 3
+  cols: 4
+  data: [301.248659, 0.0, 313.301570, 0.0, 0.0, 301.222895, 195.772660, 0.0, 0.0, 0.0, 1.0, 0.0]

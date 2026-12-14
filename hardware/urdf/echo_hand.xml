@@ -41,9 +41,9 @@
         <joint name="thumb" range="0 0.73304" actuatorfrcrange="-3.43 3.43" axis="0 0.642788 -0.766044" armature="0.005" damping="0.3" />
         <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.118 0.118 0.118 1" density="0" mesh="thumb_black" />
         <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="0.231 0.38 0.706 1" density="0" mesh="thumb_blue" />
-        <geom pos="-6.93889e-17 1.56125e-16 6.38378e-16" quat="1 0 0 0" type="mesh" rgba="0.231 0.38 0.706 1" mesh="thumb_collision_00" />
-        <geom pos="-6.93889e-17 6.76542e-17 5.55112e-16" quat="1 0 0 0" type="mesh" rgba="0.231 0.38 0.706 1" mesh="thumb_collision_01" />
-        <geom pos="-5.20417e-17 -1.51788e-17 3.40006e-16" quat="1 0 0 0" type="mesh" rgba="0.231 0.38 0.706 1" mesh="thumb_collision_02" />
+        <geom pos="-6.93889e-17 1.56125e-16 6.38378e-16" quat="1 0 0 0" type="mesh" rgba="0.13 0.13 0.14 1" mesh="thumb_collision_00" />
+        <geom pos="-6.93889e-17 6.76542e-17 5.55112e-16" quat="1 0 0 0" type="mesh" rgba="0.13 0.13 0.14 1" mesh="thumb_collision_01" />
+        <geom pos="-5.20417e-17 -1.51788e-17 3.40006e-16" quat="1 0 0 0" type="mesh" rgba="0.13 0.13 0.14 1" mesh="thumb_collision_02" />
         <body name="pad_thumb_tip" pos="0.00825 -0.0192164 -0.0743765" quat="0.305741 -0.952115 0 0" />
         <body name="pad_thumb_mid" pos="0.00825 -0.00864546 -0.0654199" quat="0.379551 -0.925171 0 0" />
         <body name="pad_thumb_end" pos="0.00825 0.000807049 -0.0551925" quat="0.423256 -0.90601 0 0" />
@@ -54,12 +54,12 @@
         <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.118 0.118 0.118 1" density="0" mesh="index_main_black" />
         <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.647 0.647 0.647 1" density="0" mesh="index_main_grey" />
         <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" density="0" mesh="index_main_white" />
-        <geom pos="-7.80626e-17 9.36751e-17 2.63678e-16" quat="1 0 0 0" type="mesh" rgba="1 1 1 1" mesh="index_main_collision_00" />
+        <geom pos="-7.80626e-17 9.36751e-17 2.63678e-16" quat="1 0 0 0" type="mesh" rgba="0.13 0.13 0.14 1" mesh="index_main_collision_00" />
         <body name="index_tip" pos="0.00235 -0.00401837 -0.0680147">
           <inertial pos="0.0139486 0.00317804 -0.0104467" quat="0.710894 0.194876 0.0570555 0.673348" mass="0.01187" diaginertia="2.77231e-06 2.24575e-06 1.43403e-06" />
           <joint name="index_tip" range="0 1.8326" actuatorfrcrange="-2.78 2.78" axis="-1 0 0" armature="0.005" damping="0.3" />
           <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.231 0.38 0.706 1" density="0" mesh="index_tip_blue" />
-          <geom quat="1 0 0 0" type="mesh" rgba="0.231 0.38 0.706 1" mesh="index_tip_collision_00" />
+          <geom quat="1 0 0 0" type="mesh" rgba="0.13 0.13 0.14 1" mesh="index_tip_collision_00" />
           <body name="pad_index" pos="0.01225 -0.00344808 -0.0248482" quat="0.580703 0.814116 0 0" />
         </body>
         <body name="pad_index_mid" pos="0.0145003 -0.0168552 -0.049302" quat="0.681998 0.731354 0 0" />
@@ -70,13 +70,13 @@
         <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.118 0.118 0.118 1" density="0" mesh="ring_main_black" />
         <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.647 0.647 0.647 1" density="0" mesh="ring_main_grey" />
         <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" density="0" mesh="ring_main_white" />
-        <geom pos="1.63064e-16 9.36751e-17 2.63678e-16" quat="1 0 0 0" type="mesh" rgba="1 1 1 1" mesh="ring_main_collision_00" />
+        <geom pos="1.63064e-16 9.36751e-17 2.63678e-16" quat="1 0 0 0" type="mesh" rgba="0.13 0.13 0.14 1" mesh="ring_main_collision_00" />
         <body name="ring_tip" pos="-0.05875 -0.00401837 -0.0680147">
           <inertial pos="0.0281476 0.00318819 -0.0109112" quat="0.443031 0.550048 0.449951 0.546548" mass="0.02269" diaginertia="1.02128e-05 7.80652e-06 4.23156e-06" />
           <joint name="ring_tip" range="0 1.8326" actuatorfrcrange="-2.78 2.78" axis="-1 0 0" armature="0.005" damping="0.3" />
           <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.231 0.38 0.706 1" density="0" mesh="ring_tip_blue" />
           <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" density="0" mesh="ring_tip_white" />
-          <geom quat="1 0 0 0" type="mesh" rgba="1 1 1 1" mesh="ring_tip_collision_00" />
+          <geom quat="1 0 0 0" type="mesh" rgba="0.13 0.13 0.14 1" mesh="ring_tip_collision_00" />
           <body name="pad_ring" pos="0.02825 -0.00339604 -0.0249993" quat="0.580703 0.814116 0 0" />
         </body>
         <body name="pad_ring_mid" pos="-0.0304997 -0.0168552 -0.049302" quat="0.681998 0.731354 0 0" />
